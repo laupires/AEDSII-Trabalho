@@ -125,3 +125,12 @@ static void inserir(FILE *f, int *raiz, int chave, int rrn) {
         salvar_raiz(f, *raiz);
     }
 }
+
+static int buscar(FILE *f, int raiz, int chave) {
+    NoBMais no = ler_no(f, raiz);
+    while (!no.folha)
+        no = ler_no(f, no.filho[pos_filho(no, chave)]);
+    for (int i = 0; i < no.n; i++)
+        if (no.chave[i] == chave) return no.rrn[i];
+    return -1;
+}
