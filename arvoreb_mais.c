@@ -57,3 +57,71 @@ static int pos_filho(NoBMais no, int chave) {
     while (i < no.n && chave >= no.chave[i]) i++;
     return i;
 }
+
+static int inserir_rec(FILE *f, int id, int chave, int rrn, int *sep) {
+    NoBMais no = ler_no(f, id);
+    int i;
+    if (no.folha) {
+        i = 0;
+        while (i < no.n && no.chave[i] < chave) i++;
+        if (i < no.n && no.chave[i] == chave) return -1;
+        for (int j = no.n; j > i; j--) {
+            no.chave[j] = no.chave[j-1];
+            no.rrn[j] = no.rrn[j-1];
+        }
+        no.chave[i] = chave;
+        no.rrn[i] = rrn;
+    } else {
+        i = pos_filho(no, chave);
+        int nova_chave;
+        int novo = inserir_rec(f, no.filho[i], chave, rrn, &nova_chave);
+        if (novo == -1) return -1;
+        for (int j = no.n; j > i; j--) {
+            no.chave[j] = no.chave[j-1];
+            no.filho[j+1] = no.filho[j];
+        }
+        no.chave[i] = nova_chave;
+        no.filho[i+1] = novo;
+    }
+    no.n++;
+    if (no.n <= MAX_CHAVES) {
+        gravar_no(f, id, no);
+        return -1;
+    }
+    int meio = no.n / 2;
+    NoBMais direita = novo_no(no.folha);
+    *sep = no.chave[meio];
+    if (no.folha) {
+        direita.n = no.n - meio;
+        for (int j = 0; j < direita.n; j++) {
+            direita.chave[j] = no.chave[meio+j];
+            direita.rrn[j] = no.rrn[meio+j];
+        }
+        direita.prox = no.prox;
+    } else {
+        direita.n = no.n - meio - 1;
+        for (int j = 0; j < direita.n; j++)
+            direita.chave[j] = no.chave[meio+1+j];
+        for (int j = 0; j <= direita.n; j++)
+            direita.filho[j] = no.filho[meio+1+j];
+    }
+    no.n = meio;
+    int novo = adicionar_no(f, direita);
+    if (no.folha) no.prox = novo;
+    gravar_no(f, id, no);
+    return novo;
+}
+
+static void inserir(FILE *f, int *raiz, int chave, int rrn) {
+    int sep;
+    int novo = inserir_rec(f, *raiz, chave, rrn, &sep);
+    if (novo != -1) {
+        NoBMais r = novo_no(0);
+        r.n = 1;
+        r.chave[0] = sep;
+        r.filho[0] = *raiz;
+        r.filho[1] = novo;
+        *raiz = adicionar_no(f, r);
+        salvar_raiz(f, *raiz);
+    }
+}
