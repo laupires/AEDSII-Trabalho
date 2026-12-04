@@ -134,3 +134,29 @@ static int buscar(FILE *f, int raiz, int chave) {
         if (no.chave[i] == chave) return no.rrn[i];
     return -1;
 }
+
+static void imprimir(FILE *f, int id, int nivel) {
+    NoBMais no = ler_no(f, id);
+    printf("%*s%s [", nivel*4, "", no.folha ? "Folha" : "Interno");
+    for (int i = 0; i < no.n; i++)
+        printf("%s%d", i ? " " : "", no.chave[i]);
+    printf("]\n");
+    if (!no.folha)
+        for (int i = 0; i <= no.n; i++)
+            imprimir(f, no.filho[i], nivel+1);
+}
+
+static void listar(FILE *f, int raiz) {
+    NoBMais no = ler_no(f, raiz);
+    while (!no.folha) no = ler_no(f, no.filho[0]);
+    while (1) {
+        printf("[");
+        for (int i = 0; i < no.n; i++)
+            printf("%s%d", i ? " " : "", no.chave[i]);
+        printf("]");
+        if (no.prox == -1) break;
+        printf(" -> ");
+        no = ler_no(f, no.prox);
+    }
+    printf("\n");
+}
