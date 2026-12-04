@@ -160,3 +160,61 @@ static void listar(FILE *f, int raiz) {
     }
     printf("\n");
 }
+
+static int menor_chave(FILE *f, int id) {
+    NoBMais no = ler_no(f, id);
+    while (!no.folha) no = ler_no(f, no.filho[0]);
+    return no.chave[0];
+}
+
+static void atualizar_separadores(FILE *f, NoBMais *no) {
+    if (!no->folha)
+        for (int i = 0; i < no->n; i++)
+            no->chave[i] = menor_chave(f, no->filho[i+1]);
+}
+
+static void equilibrar(FILE *f, NoBMais *pai, int pos) {
+    int e = pos > 0 ? pos-1 : pos;
+    int d = e+1;
+    int idE = pai->filho[e], idD = pai->filho[d];
+    NoBMais a = ler_no(f, idE), b = ler_no(f, idD);
+    int total = a.n + b.n + (a.folha ? 0 : 1);
+    int juntar = total <= MAX_CHAVES;
+    if (a.folha) {
+        int ch[2*ORDEM], rr[2*ORDEM];
+        for (int i = 0; i < a.n; i++) {
+            ch[i] = a.chave[i]; rr[i] = a.rrn[i];
+        }
+        for (int i = 0; i < b.n; i++) {
+            ch[a.n+i] = b.chave[i]; rr[a.n+i] = b.rrn[i];
+        }
+        a.n = juntar ? total : total/2;
+        for (int i = 0; i < a.n; i++) {
+            a.chave[i] = ch[i]; a.rrn[i] = rr[i];
+        }
+        if (juntar) a.prox = b.prox;
+        else {
+            b.n = total-a.n;
+            for (int i = 0; i < b.n; i++) {
+                b.chave[i] = ch[a.n+i]; b.rrn[i] = rr[a.n+i];
+            }
+        }
+    } else {
+        int filhos[2*(ORDEM+1)];
+        for (int i = 0; i <= a.n; i++) filhos[i] = a.filho[i];
+        for (int i = 0; i <= b.n; i++) filhos[a.n+1+i] = b.filho[i];
+        a.n = juntar ? total : (total+1)/2-1;
+        for (int i = 0; i <= a.n; i++) a.filho[i] = filhos[i];
+        atualizar_separadores(f, &a);
+        if (!juntar) {
+            b.n = total-a.n-1;
+            for (int i = 0; i <= b.n; i++) b.filho[i] = filhos[a.n+1+i];
+            atualizar_separadores(f, &b);
+        }
+    }
+    gravar_no(f, idE, a);
+    if (juntar) {
+        for (int i = d; i < pai->n; i++) pai->filho[i] = pai->filho[i+1];
+        pai->n--;
+    } else gravar_no(f, idD, b);
+}
