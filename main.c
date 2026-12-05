@@ -11,6 +11,7 @@
 #include "particoes.h"
 #include "intercalacao.h"
 #include "arvore_binaria.h"
+#include "arvoreb_mais.h" 
 
 int menu() {
     int op;
@@ -444,7 +445,11 @@ int main() {
             }
 
             case 12:
-                printf("\nParte II.\n");
+                if (crioubase) {
+                   executar_arvoreb_mais(arq, nFunc);
+                } else {
+                    printf("\nCrie a base usando a opcao 1.\n");
+                }
                 break;
 
             default:

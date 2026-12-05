@@ -269,4 +269,120 @@ static int remover(FILE *f, int *raiz, int chave) {
     return 1;
 }
 
+void executar_arvoreb_mais(FILE *arq, int nFunc) {
+    FILE *f;
+    int raiz, op, cod;
 
+    if (arq == NULL || nFunc <= 0) {
+        printf("\nBase de funcionarios indisponivel.\n");
+        return;
+    }
+
+    f = fopen("IndiceArvoreBMais.dat", "wb+");
+
+    if (f == NULL) {
+        printf("Erro ao criar o indice B+.\n");
+        return;
+    }
+
+    salvar_raiz(f, -1);
+
+    raiz = adicionar_no(f, novo_no(1));
+
+    salvar_raiz(f, raiz);
+
+    for (int rrn = 0; rrn < nFunc; rrn++) {
+
+        if (fseek(arq, (long)rrn * tamanho_registro(), SEEK_SET) != 0) {
+            printf("Erro ao acessar a base.\n");
+            fclose(f);
+            return;
+        }
+
+        TFunc *func = le_funcionario(arq);
+
+        if (func == NULL) {
+            printf("Erro ao ler funcionario.\n");
+            fclose(f);
+            return;
+        }
+
+        inserir(f, &raiz, func->cod, rrn);
+
+        free(func);
+    }
+
+    printf("\nArvore B+ criada!\n");
+
+    imprimir(f, raiz, 0);
+    listar(f, raiz);
+
+    while (1) {
+
+        printf("\n1 - Buscar funcionario\n");
+        printf("2 - Imprimir arvore\n");
+        printf("3 - Listar folhas\n");
+        printf("4 - Remover chave do indice\n");
+        printf("0 - Voltar\n");
+        printf("Opcao: ");
+
+        if (scanf("%d", &op) != 1 || op == 0)
+            break;
+
+        if (op == 2) {
+
+            imprimir(f, raiz, 0);
+
+        } else if (op == 3) {
+
+            listar(f, raiz);
+
+        } else if (op == 1 || op == 4) {
+
+            printf("Codigo: ");
+
+            if (scanf("%d", &cod) != 1)
+                break;
+
+            if (op == 4) {
+
+                if (remover(f, &raiz, cod))
+                    printf("Chave removida do indice.\n");
+                else
+                    printf("Chave nao encontrada.\n");
+
+            } else {
+
+                int rrn = buscar(f, raiz, cod);
+
+                if (rrn == -1) {
+
+                    printf("Funcionario nao encontrado.\n");
+
+                } else if (fseek(arq, (long)rrn * tamanho_registro(), SEEK_SET) == 0) {
+
+                    TFunc *func = le_funcionario(arq);
+
+                    if (func != NULL) {
+                        imprime_funcionario(func);
+                        free(func);
+                    } else {
+                        printf("Erro ao ler funcionario.\n");
+                    }
+
+                } else {
+
+                    printf("Erro ao acessar a base.\n");
+
+                }
+            }
+
+        } else {
+
+            printf("Opcao invalida.\n");
+
+        }
+    }
+
+    fclose(f);
+}

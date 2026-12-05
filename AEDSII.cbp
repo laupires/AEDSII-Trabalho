@@ -35,6 +35,10 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="arvore_binaria.h" />
+		<Unit filename="arvoreb_mais.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="arvoreb_mais.h" />
 		<Unit filename="funcionario.c">
 			<Option compilerVar="CC" />
 		</Unit>
@@ -67,10 +71,7 @@
 		</Unit>
 		<Unit filename="pilha.h" />
 		<Extensions>
-			<envvars />
-			<code_completion />
 			<lib_finder disable_auto="1" />
-			<debugger />
 		</Extensions>
 	</Project>
 </CodeBlocks_project_file>
