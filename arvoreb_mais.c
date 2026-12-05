@@ -218,3 +218,55 @@ static void equilibrar(FILE *f, NoBMais *pai, int pos) {
         pai->n--;
     } else gravar_no(f, idD, b);
 }
+/* =====================================================
+   REMOÇÃO DE CHAVES E ATUALIZAÇÃO DA RAIZ
+   ===================================================== */
+
+static int remover_rec(FILE *f, int id, int chave, int *removida) {
+    NoBMais no = ler_no(f, id);
+    int i;
+
+    if (no.folha) {
+        for (i = 0; i < no.n && no.chave[i] != chave; i++);
+        if (i == no.n) return 0;
+
+        for (; i < no.n - 1; i++) {
+            no.chave[i] = no.chave[i+1];
+            no.rrn[i] = no.rrn[i+1];
+        }
+        no.n--;
+        *removida = 1;
+        gravar_no(f, id, no);
+        return no.n < 2;
+    }
+
+    i = pos_filho(no, chave);
+    int subfluxo = remover_rec(f, no.filho[i], chave, removida);
+
+    if (!*removida) return 0;
+
+    if (subfluxo) equilibrar(f, &no, i);
+
+    atualizar_separadores(f, &no);
+    gravar_no(f, id, no);
+
+    return no.n < 1;
+}
+
+static int remover(FILE *f, int *raiz, int chave) {
+    int removida = 0;
+
+    remover_rec(f, *raiz, chave, &removida);
+
+    if (!removida) return 0;
+
+    NoBMais no = ler_no(f, *raiz);
+
+    if (!no.folha && no.n == 0) {
+        *raiz = no.filho[0];
+        salvar_raiz(f, *raiz);
+    }
+
+    return 1;
+}
+
