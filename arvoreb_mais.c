@@ -218,9 +218,7 @@ static void equilibrar(FILE *f, NoBMais *pai, int pos) {
         pai->n--;
     } else gravar_no(f, idD, b);
 }
-/* =====================================================
-    REMOÇÃO DE CHAVES E ATUALIZAÇÃO DA RAIZ
-   ===================================================== */
+
 static int remover_rec(FILE *f, int id, int chave, int *removida) {
     NoBMais no = ler_no(f, id);
     int i;
